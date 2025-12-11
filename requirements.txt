@@ -9,17 +9,3 @@ python-dotenv==1.0.0
 psutil>=5.9.0
 aiofiles
 aiohttp
-aiosqlite
-openpyxl
-pyrogram
-tgcrypto
-vobject
-aiohttp
-aiosqlite
-cryptography
-openpyxl
-psutil
-pyrogram
-python-dotenv
-tgcrypto
-vobject
