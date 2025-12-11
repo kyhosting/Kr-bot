@@ -9,11 +9,10 @@ from config import API_ID, API_HASH, BOT_TOKEN, BOT_CREATOR, BOT_NAME, is_owner,
 from core.database import db
 from core.logger import setup_logger
 from core.background_tasks import BackgroundTasks
-from core.monitoring import BotMonitor, MetricsCollector, AlertManager
 from core.limit_manager import limit_manager
 
 from handlers.start import register_start_handlers
-from handlers.menu import register_menu_handlers, handle_broadcast_input
+from handlers.menu import register_menu_handlers
 from handlers.verify import register_verify_handlers
 from handlers.redeem import register_redeem_handlers
 from handlers.owner import register_owner_handlers, handle_owner_input
@@ -31,8 +30,6 @@ from handlers.file_commands.cek_nama_kontak import register_cek_nama_handlers, h
 
 logger = setup_logger("bot", "bot.log")
 
-monitor = BotMonitor()
-
 
 def print_startup_banner():
     print("\n" + "=" * 50)
@@ -42,7 +39,6 @@ def print_startup_banner():
     print(f"👨‍💻 Created by: {BOT_CREATOR}")
     print(f"🤖 Bot Name: {BOT_NAME}")
     print("✅ Using Pyrogram v2 + SQLite")
-    print("✅ Comprehensive Monitoring")
     print("=" * 50 + "\n")
 
 
@@ -95,7 +91,6 @@ async def main():
     async def handle_text_input(client: Client, message: Message):
         from utils.session_manager import SessionManager
         
-        start_time = time.time()
         user_id = message.from_user.id
         text = message.text
 
@@ -129,24 +124,16 @@ async def main():
             elif mode == "redeem":
                 from handlers.redeem import redeem_process
                 await redeem_process(client, message)
-            elif mode == "broadcast":
-                await handle_broadcast_input(client, message)
-            elif mode in ["add_vip", "add_vvip", "create_redeem", "ban_user", "unban_user", 
-                          "check_bot_token", "check_bot_username", "broadcast"]:
+            elif mode in ["add_vip", "add_vvip", "create_redeem", "ban_user", "unban_user", "broadcast"]:
                 await handle_owner_input(client, message)
             
-            response_time = (time.time() - start_time) * 1000
-            monitor.record_response_time(mode or "text", response_time)
-            
         except Exception as e:
-            monitor.record_error("handler_error", str(e))
             logger.error(f"Error handling text input: {e}")
 
     @app.on_message(filters.private & filters.document)
     async def handle_document_input(client: Client, message: Message):
         from utils.session_manager import SessionManager
         
-        start_time = time.time()
         user_id = message.from_user.id
 
         session = await SessionManager.get(user_id)
@@ -173,11 +160,7 @@ async def main():
             elif mode == "cek_nama":
                 await handle_cek_nama(client, message)
             
-            response_time = (time.time() - start_time) * 1000
-            monitor.record_response_time(f"doc_{mode}", response_time)
-            
         except Exception as e:
-            monitor.record_error("document_error", str(e))
             logger.error(f"Error handling document input: {e}")
 
     logger.info("Starting bot...")
@@ -186,13 +169,6 @@ async def main():
     async with app:
         background_tasks = BackgroundTasks(app)
         await background_tasks.start()
-
-        metrics_collector = MetricsCollector(monitor)
-        await metrics_collector.start()
-
-        alert_manager = AlertManager(monitor, app)
-        alert_manager.set_owner(OWNER_ID)
-        await alert_manager.start()
         
         await limit_manager.start_auto_reset_task()
         logger.info("Limit manager auto-reset task started")

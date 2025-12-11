@@ -18,14 +18,13 @@ Bot Telegram premium berbasis Pyrogram v2 dengan SQLite database lokal. Bot ini 
 │   ├── security.py             # AES-256 encryption
 │   ├── logger.py               # Logging system with rotation
 │   ├── error_handler.py        # Error handling
-│   ├── bot_manager.py          # Multi-bot management system
-│   ├── monitoring.py           # Metrics, alerts, dashboard
-│   └── background_tasks.py     # Auto tasks & health checks
+│   ├── limit_manager.py        # Daily limit management
+│   └── background_tasks.py     # Auto tasks (expired check, cleanup)
 ├── handlers/                   # Command handlers
 │   ├── start.py                # /start command
-│   ├── menu.py                 # Menu system (13 buttons)
+│   ├── menu.py                 # Menu system
 │   ├── verify.py               # Group verification
-│   ├── owner.py                # Owner panel + bot management
+│   ├── owner.py                # Owner panel
 │   ├── redeem.py               # Redeem system
 │   └── file_commands/          # File processing features
 │       ├── buat_admin_navy.py  # 3 Mode (A, B, C)
@@ -56,20 +55,15 @@ Bot Telegram premium berbasis Pyrogram v2 dengan SQLite database lokal. Bot ini 
 - **VVIP**: Premium access (100 daily operations)
 - **OWNER**: Unlimited access + management
 
-### 13 Menu Buttons (All Functional)
+### Menu Buttons
 1. **Menu Utama** - Main menu with all file tools
 2. **STATUS** - View account status
 3. **VIP** - VIP membership info
 4. **VVIP** - VVIP membership info
 5. **Profil** - Detailed user profile
 6. **Redeem** - Redeem VIP/VVIP codes
-7. **Monitoring Bot** - System metrics (owner only)
-8. **Maintenance** - Cache/session cleanup (owner only)
-9. **Manajemen Grup** - Group management (owner only)
-10. **Pengaturan Grup** - Group settings (owner only)
-11. **Sistem Bot** - Bot system settings (owner only)
-12. **Owner Panel** - User & bot management (owner only)
-13. **KEMBALI** - Back to start
+7. **Owner Panel** - User management (owner only)
+8. **KEMBALI** - Back to start
 
 ### File Processing Tools
 1. **MSG → TXT**: Convert messages to text file
@@ -83,25 +77,20 @@ Bot Telegram premium berbasis Pyrogram v2 dengan SQLite database lokal. Bot ini 
 9. **CEK NAMA**: Check contact names
 10. **CREATE ADMIN/NAVY**: Create admin & navy contacts (3 modes)
 
-### Multi-Bot Management (Owner Panel)
-- Add new bots with encrypted token storage
-- Start/Stop/Restart managed bots
-- View bot statistics and status
-- Delete bots from management
-
-### Monitoring Dashboard (Owner)
-- System metrics (CPU, Memory, Disk)
-- Response time tracking
-- Error rate monitoring
-- Active alerts with notifications
-- Bot statistics
+### Owner Panel Features
+- View bot statistics
+- View all users list
+- Add VIP/VVIP to users
+- Create redeem codes
+- View active redeem codes
+- Ban/Unban users
+- Broadcast message to all users
 
 ### Systems
 - **Redeem System**: VIP/VVIP code redemption
 - **Owner Panel**: User management, statistics, code generation
 - **Group Verification**: Required group membership
-- **Background Tasks**: Auto expiry check, temp cleanup, health checks
-- **Alert System**: Critical event notifications to owner
+- **Background Tasks**: Auto expiry check, temp cleanup, session cleanup
 
 ## Environment Variables
 
@@ -112,7 +101,7 @@ Required:
 
 Optional:
 - `OWNER_ID`: Owner's Telegram user ID (default: 8317563450)
-- `ENCRYPTION_KEY`: Key for persistent AES-256 encryption of multi-bot tokens (if not set, uses auto-generated key that won't persist across restarts)
+- `ENCRYPTION_KEY`: Key for AES-256 encryption
 
 ## Tech Stack
 - Python 3.11+
@@ -121,7 +110,6 @@ Optional:
 - cryptography (AES-256-GCM encryption)
 - openpyxl (Excel processing)
 - vobject (VCF processing)
-- psutil (System monitoring)
 
 ## Running the Bot
 
@@ -130,45 +118,33 @@ python bot.py
 ```
 
 ## Recent Changes (December 2025)
-- Added comprehensive monitoring system (CPU/Memory/Disk metrics)
-- Implemented multi-bot management with encrypted token storage
-- Created alert system with Telegram notifications
-- Enhanced logging with rotation support
-- Added response time and error rate tracking
-- Implemented all 13 menu button handlers
-- Added background health checks and maintenance tasks
-- Session cleanup and expired user handling
 
-### Bug Fixes (December 5, 2025)
-- Fixed all keyboard button handlers - every button now has a working handler
-- Fixed owner /start menu - owner now sees owner keyboard directly
-- Fixed Menu Utama for owner - removed Redeem Code (owner doesn't need it)
-- Multi-Bot system now uses SQLite (multi_bot table) - real ONLINE status checking via Telegram API
-- Added KEMBALI (Back) button to all keyboards for proper navigation
-- Fixed all Sistem Bot menu handlers (Bot Tokens, Webhooks, Auto Restart, Logging, Security, Performance)
-- Fixed all Maintenance menu handlers (Clear Cache, Reset Sessions, DB Optimize, Clean Logs, Restart Tasks)
-- Fixed all Monitoring menu handlers (System Metrics, View Alerts, View Logs, Response Times, Error Rates)
-- Fixed all Dashboard menu handlers (Real-time Stats, User Analytics, Limit Usage, Bot Fleet, Export Reports, Alerts Center)
-- Fixed all Group Management menu handlers (List Groups, Add Group, Remove Group, Group Stats, Broadcast)
-- Fixed all Group Settings menu handlers (Required Groups, Welcome Message, Anti-Spam, Moderation)
+### Feature Removal (December 11, 2025)
+Removed the following features:
+- **Monitoring Bot**: System metrics, alerts, response times, error rates
+- **Manajemen Grup**: Group management features
+- **Pengaturan Grup**: Group settings (required groups, welcome message, anti-spam, moderation)
+- **Maintenance System**: Cache clearing, session reset, DB optimize, log cleaning
+- **Sistem Bot**: Bot tokens, webhooks, auto restart, logging, security, performance settings
+- **Bot Checker**: Check bot by token/username feature
+- **Dashboard**: Real-time stats, user analytics, limit usage, bot fleet, export reports, alerts center
 
-### Multi-Bot System (December 5, 2025) - REAL RUNNING BOTS
-- Multi-bot system now ACTUALLY RUNS managed bots using Pyrogram Client
-- Each managed bot is started as a real Pyrogram client (not just token verification)
-- Bots can receive and respond to /start and messages
-- Auto-start all bots on main bot startup (3 second delay)
-- Status: "running" means bot is ACTUALLY receiving messages
-- Status: "stopped" means bot token valid but not started
-- Status: "error" means failed to start
-- Each managed bot responds with "Bot ONLINE" confirmation
-- Uses same API_ID and API_HASH as main bot
+Consolidated broadcast feature - now only available in Owner Panel.
+
+### Cleaned Files
+- `core/monitoring.py` - Deleted
+- `core/bot_checker.py` - Deleted
+- `handlers/menu.py` - Simplified to only essential menu handlers
+- `handlers/owner.py` - Simplified to core owner functions with single broadcast
+- `utils/keyboards.py` - Removed unused keyboards
+- `bot.py` - Removed monitoring imports and initialization
+- `core/background_tasks.py` - Removed health check (monitoring dependency)
 
 ## User Preferences
 - All interactions via keyboard buttons
 - Markdown formatting for messages
 - Auto-cleanup temporary files
 - Session tracking for multi-step processes
-- Response time target: < 2 seconds
 
 ## Anti-Theft Protection
 Bot creator credit: @KIFZLDEV (must not be changed)

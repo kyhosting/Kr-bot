@@ -17,7 +17,6 @@ class BackgroundTasks:
         asyncio.create_task(self._expired_checker())
         asyncio.create_task(self._temp_cleanup())
         asyncio.create_task(self._session_cleanup())
-        asyncio.create_task(self._health_check())
         asyncio.create_task(self._daily_reset())
         logger.info("Background tasks started")
 
@@ -91,21 +90,6 @@ class BackgroundTasks:
                 logger.error(f"Error in session cleanup: {e}")
             
             await asyncio.sleep(3600)
-
-    async def _health_check(self):
-        from core.monitoring import bot_monitor
-        
-        while self.running:
-            try:
-                health = await bot_monitor.check_health()
-                
-                if health["status"] != "healthy":
-                    logger.warning(f"Health check failed: {health}")
-                
-            except Exception as e:
-                logger.error(f"Error in health check: {e}")
-            
-            await asyncio.sleep(300)
 
     async def _daily_reset(self):
         from core.database import db

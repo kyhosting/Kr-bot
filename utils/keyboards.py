@@ -6,9 +6,7 @@ def get_main_keyboard(user_id: int, is_private: bool = True) -> ReplyKeyboardMar
     if is_owner(user_id):
         keyboard = [
             [KeyboardButton("🜲 Menu Utama 🜲")],
-            [KeyboardButton("🜲 Monitoring Bot 🜲"), KeyboardButton("🜲 Maintenance 🜲")],
-            [KeyboardButton("🜲 Manajemen Grup 🜲"), KeyboardButton("🜲 Owner Panel 🜲")],
-            [KeyboardButton("🜲 Pengaturan Grup 🜲"), KeyboardButton("🜲 Sistem Bot 🜲")]
+            [KeyboardButton("🜲 Owner Panel 🜲")]
         ]
     else:
         if is_private:
@@ -110,8 +108,7 @@ def get_owner_panel_keyboard() -> ReplyKeyboardMarkup:
         [KeyboardButton("🜲 Tambah VIP 🜲"), KeyboardButton("🜲 Tambah VVIP 🜲")],
         [KeyboardButton("🜲 Buat Redeem 🜲"), KeyboardButton("🜲 Lihat Redeem 🜲")],
         [KeyboardButton("🜲 Ban User 🜲"), KeyboardButton("🜲 Unban User 🜲")],
-        [KeyboardButton("📊 Dashboard"), KeyboardButton("🜲 Metrics 🜲")],
-        [KeyboardButton("🔍 Check Bot"), KeyboardButton("📢 Broadcast")],
+        [KeyboardButton("📢 Broadcast")],
         [KeyboardButton("🔙 KEMBALI 🔙")]
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
@@ -122,36 +119,6 @@ def get_redeem_type_keyboard() -> ReplyKeyboardMarkup:
         [KeyboardButton("🎲 RANDOM CODE")],
         [KeyboardButton("✍️ CUSTOM CODE")],
         [KeyboardButton("❌ BATAL ❌")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-
-def get_maintenance_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("🜲 Clear Cache 🜲"), KeyboardButton("🜲 Reset Sessions 🜲")],
-        [KeyboardButton("🜲 DB Optimize 🜲"), KeyboardButton("🜲 Clean Logs 🜲")],
-        [KeyboardButton("🜲 Restart Tasks 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-
-def get_bot_system_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("🜲 Bot Tokens 🜲"), KeyboardButton("🜲 Webhooks 🜲")],
-        [KeyboardButton("🜲 Auto Restart 🜲"), KeyboardButton("🜲 Logging 🜲")],
-        [KeyboardButton("🜲 Security 🜲"), KeyboardButton("🜲 Performance 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-
-def get_monitoring_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("🜲 System Metrics 🜲"), KeyboardButton("🜲 Bot Stats 🜲")],
-        [KeyboardButton("🜲 View Alerts 🜲"), KeyboardButton("🜲 View Logs 🜲")],
-        [KeyboardButton("🜲 Response Times 🜲"), KeyboardButton("🜲 Error Rates 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
@@ -172,32 +139,9 @@ def get_confirm_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
 
-def get_bot_checker_keyboard() -> ReplyKeyboardMarkup:
+def get_broadcast_keyboard() -> ReplyKeyboardMarkup:
     keyboard = [
-        [KeyboardButton("🜲 Cek dengan Token 🜲")],
-        [KeyboardButton("🜲 Cek dengan Username 🜲")],
-        [KeyboardButton("🜲 History Checks 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-
-def get_bot_action_keyboard(bot_id: int = None) -> InlineKeyboardMarkup:
-    buttons = [
-        [
-            InlineKeyboardButton("💾 Save to My Bots", callback_data=f"save_bot_{bot_id}" if bot_id else "save_bot"),
-            InlineKeyboardButton("🔄 Check Another", callback_data="check_another")
-        ]
-    ]
-    return InlineKeyboardMarkup(buttons)
-
-
-def get_dashboard_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("🜲 Real-time Stats 🜲"), KeyboardButton("🜲 User Analytics 🜲")],
-        [KeyboardButton("🜲 Limit Usage 🜲"), KeyboardButton("🜲 Bot Fleet 🜲")],
-        [KeyboardButton("🜲 Export Reports 🜲"), KeyboardButton("🜲 Alerts Center 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
+        [KeyboardButton("❌ BATAL ❌")]
     ]
     return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
 
@@ -209,29 +153,3 @@ def get_limit_upgrade_inline() -> InlineKeyboardMarkup:
         [InlineKeyboardButton("📞 Hubungi Admin", url="https://t.me/KIFZLDEV")]
     ]
     return InlineKeyboardMarkup(buttons)
-
-
-def get_group_management_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("🜲 List Groups 🜲"), KeyboardButton("🜲 Add Group 🜲")],
-        [KeyboardButton("🜲 Remove Group 🜲"), KeyboardButton("🜲 Group Stats 🜲")],
-        [KeyboardButton("🜲 Broadcast 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-
-def get_group_settings_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("🜲 Required Groups 🜲"), KeyboardButton("🜲 Welcome Message 🜲")],
-        [KeyboardButton("🜲 Anti-Spam 🜲"), KeyboardButton("🜲 Moderation 🜲")],
-        [KeyboardButton("🔙 KEMBALI 🔙")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
-
-
-def get_broadcast_keyboard() -> ReplyKeyboardMarkup:
-    keyboard = [
-        [KeyboardButton("❌ BATAL ❌")]
-    ]
-    return ReplyKeyboardMarkup(keyboard, resize_keyboard=True)
